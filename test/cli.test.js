@@ -102,6 +102,22 @@ test('a whole-year run with no days says so', async () => {
   assert.match(err, /No days found for 2024/);
 });
 
+test('running today before its files exist prints one line suggesting aoc new', async () => {
+  const { code, out, err } = await cli(await tempRoot(), ['run'], { now: new Date(2026, 11, 3) });
+  assert.equal(code, 1);
+  assert.equal(out, '');
+  assert.equal(err, 'Missing 2026/03/input/real. Create it with: aoc new 2026 3');
+});
+
+test('an unsolved part shows a dash and records nothing', async () => {
+  const root = await tempRoot();
+  await makeDay(root, 1, { part2: 'undefined' });
+  const { code, out } = await cli(root, ['run', '2024', '1']);
+  assert.equal(code, 0);
+  assert.match(out, /part 2\s+-\s/);
+  assert.equal(await readResult(root, 2024, 1, 2), null);
+});
+
 test('usage errors are one line plus a pointer to help', async () => {
   const { code, err } = await cli(await tempRoot(), ['run', '2024', '99']);
   assert.equal(code, 1);

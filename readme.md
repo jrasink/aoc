@@ -59,7 +59,8 @@ into `input/real` yourself.
 
 A real run writes `output/part-N.json` only when the answer changes or the run
 is faster than the recorded one, so `time` is the best time seen. If an answer
-differs from the recorded one, the run says so and shows the old value.
+differs from the recorded one, the run says so and shows the old value. A part
+that returns nothing (not solved yet) is not recorded.
 
 ## Tests
 

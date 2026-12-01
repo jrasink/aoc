@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readResult, record, statsTable } from '../lib/results.js';
+import { readResult, record, statsTable, formatResult } from '../lib/results.js';
 import { tempRoot, write, read } from './helpers.js';
 
 const target = { year: 2024, day: 1, part: 1 };
@@ -56,13 +56,27 @@ test('a BigInt answer is stored as a string and compares equal to itself', async
   assert.equal(again.written, false);
 });
 
-test('an undefined answer records the time only', async () => {
+test('an undefined answer is not recorded', async () => {
   const root = await tempRoot();
   const outcome = await record(root, target, { time: 5, result: undefined });
-  assert.equal(outcome.written, true);
-  assert.deepEqual(await readResult(root, 2024, 1, 1), { time: 5 });
-  const again = await record(root, target, { time: 9, result: undefined });
-  assert.equal(again.changed, false);
+  assert.deepEqual(outcome, { written: false, changed: false, previous: null });
+  assert.equal(await readResult(root, 2024, 1, 1), null);
+});
+
+test('an undefined answer does not erase a recorded one', async () => {
+  const root = await tempRoot();
+  await record(root, target, { time: 5, result: 443 });
+  const outcome = await record(root, target, { time: 1, result: undefined });
+  assert.equal(outcome.written, false);
+  assert.equal(outcome.changed, false);
+  assert.deepEqual(await readResult(root, 2024, 1, 1), { time: 5, result: 443 });
+});
+
+test('formatResult shows a BigInt as plain digits', () => {
+  assert.equal(formatResult(5n), '5');
+  assert.equal(formatResult(5), '5');
+  assert.equal(formatResult('abc'), 'abc');
+  assert.equal(formatResult(undefined), '-');
 });
 
 test('statsTable lists each day with answers, times and a total', async () => {
