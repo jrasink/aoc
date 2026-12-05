@@ -1,19 +1,36 @@
 export default (input) => {
   const labels = input.split('\n');
 
-  const map = {};
-  const ids = [];
+  // count id occurrences
 
-  for (const i of labels) {
-    if (!(i in map)) {
-      map[i] = 0;
-      ids.push(i);
+  const countsById = {};
+
+  for (const id of labels) {
+    if (!(id in countsById)) {
+      countsById[id] = { id, count: 0 };
     }
-    map[i] += 1;
+    countsById[id].count += 1;
   }
 
-  const commons = ids.map((i) => ({ id: i, count: map[i] })).sort(({ count: a }, { count: b }) => a - b).slice(0, 3).map(({ id }) => id);
-  const res = commons.map((i) => parseInt(i, 10)).reduce((a, b) => a * b, 1);
+  const counts = Object.values(countsById);
 
-  return res;
+  // pick best three
+
+  const ids = [];
+
+  for (let i = 0; i < 3; i++) {
+    let candidate = null;
+
+    for (const { id, count } of counts) {
+      if (!ids.includes(id) && (candidate === null || count < candidate.count)) {
+        candidate = { id, count };
+      }
+    }
+
+    ids.push(candidate.id);
+  }
+
+  // compute result
+
+  return ids.map((id) => parseInt(id, 10)).reduce((a, b) => a * b, 1);
 }
